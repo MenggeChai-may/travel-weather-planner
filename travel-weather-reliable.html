@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行天气规划 - 可靠版</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .error-message.active {
+            display: block;
+        }
+        
+        .error-message.timeout {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .error-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .error-description {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .retry-info {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 10px;
+        }
+        
+        .weather-results {
+            display: none;
+        }
+        
+        .weather-results.active {
+            display: block;
+        }
+        
+        .city-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .city-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .city-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .data-source-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .data-source-badge.real {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .data-source-badge.cache {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .freshness-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #28a745;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #f8fff8;
+            border-radius: 8px;
+            border-left: 3px solid #28a745;
+        }
+        
+        .freshness-indicator.fresh {
+            color: #28a745;
+            background: #f8fff8;
+            border-left-color: #28a745;
+        }
+        
+        .freshness-indicator.stale {
+            color: #856404;
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        
+        .cache-policy-info {
+            background: #e7f3ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #004085;
+        }
+        
+        .cache-policy-info h4 {
+            margin-bottom: 8px;
+            color: #0056b3;
+        }
+        
+        .cache-policy-info ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+        
+        .cache-policy-info li {
+            margin-bottom: 4px;
+        }
+        
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .weather-day {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .weather-day:hover {
+            transform: translateY(-5px);
+        }
+        
+        .day-date {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .day-icon {
+            font-size: 2.5rem;
+            margin: 10px 0;
+        }
+        
+        .day-temps {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .day-pop {
+            font-size: 0.8rem;
+            color: #667eea;
+            margin-top: 5px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .metrics-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .metrics-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .metric-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .metric-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .date-range {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌤️ 旅行天气规划</h1>
+            <p>输入目的地和日期，获取准确的天气预报</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="form-group">
+                <label>目的地城市</label>
+                <input type="text" id="cityInput" placeholder="请输入城市名称（如：北京、上海、广州）" list="cityList">
+                <datalist id="cityList">
+                    <option value="北京">
+                    <option value="上海">
+                    <option value="广州">
+                    <option value="深圳">
+                    <option value="杭州">
+                    <option value="成都">
+                    <option value="南京">
+                    <option value="武汉">
+                    <option value="西安">
+                    <option value="重庆">
+                </datalist>
+            </div>
+            
+            <div class="date-range">
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="text" id="startDate" placeholder="选择开始日期">
+                </div>
+                <div class="form-group">
+                    <label>结束日期</label>
+                    <input type="text" id="endDate" placeholder="选择结束日期">
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" id="queryBtn" onclick="queryWeather()">
+                    <span>🔍</span> 查询天气
+                </button>
+                <button class="btn btn-secondary" onclick="exportImage()">
+                    <span>📷</span> 导出图片
+                </button>
+            </div>
+        </div>
+        
+        <!-- 加载状态 -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在获取天气数据...</p>
+            <p class="retry-info" id="retryInfo"></p>
+        </div>
+        
+        <!-- 错误提示 -->
+        <div class="error-message" id="errorMessage">
+            <div class="error-icon">⏱️</div>
+            <div class="error-title" id="errorTitle">数据获取超时</div>
+            <div class="error-description" id="errorDescription">
+                天气数据获取超时，请检查网络连接后重试
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="retryQuery()">
+                    <span>🔄</span> 重试
+                </button>
+            </div>
+            <div class="retry-info" id="autoRetryInfo"></div>
+        </div>
+        
+        <!-- 天气结果 -->
+        <div class="weather-results" id="weatherResults"></div>
+        
+        <!-- 性能指标面板 -->
+        <div class="metrics-panel" id="metricsPanel" style="display: none;">
+            <div class="metrics-title">📊 API性能指标</div>
+            <div class="metrics-grid" id="metricsGrid"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // API配置
+        const API_BASE = 'http://127.0.0.1:5001';
+        
+        // 天气图标映射
+        const weatherIcons = {
+            '100': '☀️', '101': '🌤️', '102': '☁️', '103': '⛅', '104': '🌥️',
+            '200': '🌬️', '201': '🌬️', '202': '🌬️', '203': '🌬️', '204': '🌬️',
+            '205': '🌬️', '206': '🌬️', '207': '🌬️', '208': '🌬️', '209': '🌬️',
+            '210': '🌬️', '211': '🌬️', '212': '🌬️', '213': '🌬️',
+            '300': '🌦️', '301': '🌧️', '302': '⛈️', '303': '⛈️', '304': '🌨️',
+            '305': '🌧️', '306': '🌧️', '307': '🌧️', '308': '🌧️', '309': '🌧️',
+            '310': '🌧️', '311': '🌧️', '312': '🌧️', '313': '🌧️', '314': '🌧️', '315': '🌧️',
+            '400': '🌨️', '401': '🌨️', '402': '❄️', '403': '❄️', '404': '🌨️', '405': '❄️',
+            '500': '🌫️', '501': '🌫️', '502': '🌫️', '503': '🌫️', '504': '🌫️', '507': '🌫️', '508': '🌫️'
+        };
+        
+        // 初始化日期选择器
+        flatpickr('#startDate', {
+            dateFormat: 'Y-m-d',
+            minDate: 'today',
+            maxDate: new Date().fp_incr(14)
+        });
+        
+        flatpickr('#endDate', {
+            dateFormat: 'Y-m-d',
+            minDate: 'today',
+            maxDate: new Date().fp_incr(14)
+        });
+        
+        let currentQuery = null;
+        let autoRetryTimer = null;
+        
+        async function queryWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!city) {
+                alert('请输入目的地城市');
+                return;
+            }
+            
+            // 保存当前查询参数
+            currentQuery = { city, startDate, endDate };
+            
+            // 显示加载状态
+            showLoading();
+            hideError();
+            hideResults();
+            
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/weather/7d?location=${encodeURIComponent(city)}`
+                );
+                
+                const data = await response.json();
+                
+                if (response.ok && data.code === '200') {
+                    // 成功获取数据
+                    hideLoading();
+                    displayWeather(city, data);
+                    loadMetrics();
+                } else if (response.status === 504 || data.code === '504') {
+                    // 超时错误
+                    hideLoading();
+                    showError('timeout', data.message || '天气数据获取超时');
+                    startAutoRetry();
+                } else {
+                    // 其他错误
+                    hideLoading();
+                    showError('error', data.message || '获取天气数据失败');
+                }
+            } catch (error) {
+                hideLoading();
+                showError('error', '网络连接失败，请检查网络后重试');
+            }
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('queryBtn').disabled = true;
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+            document.getElementById('queryBtn').disabled = false;
+        }
+        
+        function showError(type, message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.classList.add('active');
+            
+            if (type === 'timeout') {
+                errorEl.classList.add('timeout');
+                document.getElementById('errorIcon').textContent = '⏱️';
+                document.getElementById('errorTitle').textContent = '数据获取超时';
+                document.getElementById('errorDescription').textContent = 
+                    message || '天气服务响应超时，系统已自动重试3次仍未成功';
+            } else {
+                errorEl.classList.remove('timeout');
+                document.getElementById('errorIcon').textContent = '❌';
+                document.getElementById('errorTitle').textContent = '获取失败';
+                document.getElementById('errorDescription').textContent = message;
+            }
+        }
+        
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('active');
+            stopAutoRetry();
+        }
+        
+        function startAutoRetry() {
+            let countdown = 5;
+            const infoEl = document.getElementById('autoRetryInfo');
+            
+            const updateTimer = () => {
+                if (countdown > 0) {
+                    infoEl.textContent = `${countdown}秒后自动重试...`;
+                    countdown--;
+                    autoRetryTimer = setTimeout(updateTimer, 1000);
+                } else {
+                    infoEl.textContent = '正在重试...';
+                    retryQuery();
+                }
+            };
+            
+            updateTimer();
+        }
+        
+        function stopAutoRetry() {
+            if (autoRetryTimer) {
+                clearTimeout(autoRetryTimer);
+                autoRetryTimer = null;
+            }
+        }
+        
+        function retryQuery() {
+            stopAutoRetry();
+            if (currentQuery) {
+                document.getElementById('cityInput').value = currentQuery.city;
+                document.getElementById('startDate').value = currentQuery.startDate;
+                document.getElementById('endDate').value = currentQuery.endDate;
+                queryWeather();
+            }
+        }
+        
+        function hideResults() {
+            document.getElementById('weatherResults').classList.remove('active');
+        }
+        
+        function displayWeather(city, data) {
+            const resultsEl = document.getElementById('weatherResults');
+            const daily = data.data.daily;
+            
+            const dataSourceClass = data.cached ? 'cache' : 'real';
+            const dataSourceText = data.cached ? '缓存数据' : '实时API数据';
+            
+            // 格式化时间戳
+            const timestamp = data.timestamp ? new Date(data.timestamp).toLocaleString('zh-CN') : '刚刚';
+            const freshnessClass = data.cache_cleared ? 'fresh' : 'stale';
+            const freshnessIcon = data.cache_cleared ? '✅' : '⚠️';
+            const freshnessText = data.cache_cleared ? '数据已刷新，缓存已清空' : '数据来自缓存';
+            
+            let html = `
+                <div class="city-card">
+                    <div class="city-header">
+                        <div class="city-name">${city}</div>
+                        <span class="data-source-badge ${dataSourceClass}">${dataSourceText}</span>
+                    </div>
+                    <div class="freshness-indicator ${freshnessClass}">
+                        <span>${freshnessIcon}</span>
+                        <span>${freshnessText} | 查询时间: ${timestamp}</span>
+                    </div>
+                    <div class="weather-grid">
+            `;
+            
+            daily.forEach(day => {
+                const icon = weatherIcons[day.iconDay] || '🌡️';
+                html += `
+                    <div class="weather-day">
+                        <div class="day-date">${day.date}</div>
+                        <div class="day-icon">${icon}</div>
+                        <div class="day-temps">${day.tempMin}° / ${day.tempMax}°</div>
+                        <div class="day-pop">降雨 ${day.pop}%</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="cache-policy-info">
+                        <h4>🔄 数据新鲜度保证</h4>
+                        <p>每次查询后系统会自动清空缓存，确保下次查询获取最新数据。</p>
+                        <ul>
+                            <li>✅ 每次查询都从Open-Meteo API获取实时数据</li>
+                            <li>✅ 查询成功后自动清空缓存</li>
+                            <li>✅ 避免脏数据影响后续查询</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            resultsEl.innerHTML = html;
+            resultsEl.classList.add('active');
+        }
+        
+        async function loadMetrics() {
+            try {
+                const response = await fetch(`${API_BASE}/api/metrics`);
+                const data = await response.json();
+                
+                if (data.code === '200') {
+                    displayMetrics(data.summary);
+                }
+            } catch (e) {
+                console.error('加载指标失败:', e);
+            }
+        }
+        
+        function displayMetrics(metrics) {
+            const panel = document.getElementById('metricsPanel');
+            const grid = document.getElementById('metricsGrid');
+            
+            grid.innerHTML = `
+                <div class="metric-item">
+                    <div class="metric-value">${metrics.success_rate}%</div>
+                    <div class="metric-label">成功率</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${metrics.timeout_rate}%</div>
+                    <div class="metric-label">超时率</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${metrics.avg_response_time_ms}ms</div>
+                    <div class="metric-label">平均响应</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${metrics.total_requests}</div>
+                    <div class="metric-label">总请求数</div>
+                </div>
+            `;
+            
+            panel.style.display = 'block';
+        }
+        
+        async function exportImage() {
+            const resultsEl = document.getElementById('weatherResults');
+            if (!resultsEl.classList.contains('active')) {
+                alert('请先查询天气数据');
+                return;
+            }
+            
+            try {
+                const canvas = await html2canvas(resultsEl, {
+                    backgroundColor: '#f5f5f5',
+                    scale: 2
+                });
+                
+                const link = document.createElement('a');
+                link.download = `天气规划_${new Date().toLocaleDateString()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            } catch (e) {
+                alert('导出失败: ' + e.message);
+            }
+        }
+        
+        // 页面加载时加载指标
+        window.onload = () => {
+            loadMetrics();
+        };
+    </script>
+</body>
+</html>

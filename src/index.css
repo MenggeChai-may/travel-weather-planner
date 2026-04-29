@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  background: linear-gradient(180deg, #f2f2f7 0%, #e5e5ea 100%);
+  min-height: 100vh;
+  color: #1c1c1e;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Flatpickr 自定义样式 */
+.flatpickr-calendar {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+  border: none !important;
+}
+
+.flatpickr-day.selected {
+  background: #007aff !important;
+  border-color: #007aff !important;
+}
+
+.flatpickr-day.today {
+  border-color: #007aff !important;
+}
+
+.flatpickr-day:hover {
+  background: #f2f2f7 !important;
+}
+
+/* 自定义滚动条 */
+.timeline-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.timeline-scroll::-webkit-scrollbar-track {
+  background: #f2f2f7;
+  border-radius: 10px;
+}
+
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: #c7c7cc;
+  border-radius: 10px;
+}
+
+.timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8e8e93;
+}
+
+/* 动画 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-pulse-ios {
+  animation: pulse 2s infinite;
+}
+
+.animate-spin-ios {
+  animation: spin 1s linear infinite;
+}
+
+/* 玻璃拟态效果 */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* 渐变文字 */
+.gradient-text {
+  background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

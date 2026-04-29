@@ -1,0 +1,82 @@
+{
+    "report_generated_at": "2026-04-28T16:27:16.537917",
+    "summary": {
+        "issue_title": "系统持续使用Mock数据，未启用真实天气API",
+        "severity": "HIGH",
+        "status": "IN_PROGRESS"
+    },
+    "api_validation": {
+        "backend_service": {
+            "status": "✅ 正常运行",
+            "response_time": "< 2ms",
+            "data_coverage": "6个城市，100%可用"
+        },
+        "hefeng_api": {
+            "status": "❌ 未授权 (401)",
+            "root_cause": "公钥未在和风天气控制台配置"
+        }
+    },
+    "mock_data_usage": {
+        "in_use": true,
+        "data_source": "static_mock_data",
+        "coverage": "100% (所有请求)"
+    },
+    "root_cause_analysis": [
+        {
+            "id": "RC001",
+            "category": "Configuration",
+            "severity": "CRITICAL",
+            "description": "和风天气API开关未启用",
+            "location": "backend/app.py, HEFENG_CONFIG['enabled'] = False",
+            "recommendation": "修改为 True (公钥上传后启用"
+        },
+        {
+            "id": "RC002",
+            "category": "Authentication",
+            "severity": "CRITICAL",
+            "description": "公钥未在和风天气控制台配置",
+            "location": "和风天气开发者控制台",
+            "recommendation": "上传公钥: MCowBQYDK2VwAyEA/L7uCjBiJtIqcUWBKzFTdILB1xbSuGk/ErRxDU+EuZc="
+        },
+        {
+            "id": "RC003",
+            "category": "Design",
+            "severity": "MEDIUM",
+            "description": "系统自动fallback到Mock数据，缺少强制真实数据选项",
+            "location": "backend/app.py, get_weather_7d()",
+            "recommendation": "已实现 - 添加MONITORING_CONFIG['force_real_data']选项"
+        }
+    ],
+    "solutions_implemented": [
+        {
+            "name": "增强监控机制",
+            "status": "✅ 已部署",
+            "description": "添加数据来源监控、强制真实数据模式、API统计"
+        },
+        {
+            "name": "Mock数据警告",
+            "status": "✅ 已实现",
+            "description": "响应中明确标注data_source，使用Mock时添加警告信息"
+        }
+    ],
+    "next_steps": [
+        {
+            "step": 1,
+            "description": "上传公钥到和风天气控制台",
+            "status": "PENDING",
+            "required": true
+        },
+        {
+            "step": 2,
+            "description": "修改 HEFENG_CONFIG['enabled'] = True",
+            "status": "PENDING",
+            "required": true
+        },
+        {
+            "step": 3,
+            "description": "验证和风天气API调用成功",
+            "status": "PENDING",
+            "required": true
+        }
+    ]
+}

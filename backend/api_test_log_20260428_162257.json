@@ -1,0 +1,442 @@
+[
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "INFO",
+    "message": "========================================================================================================================"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "INFO",
+    "message": "🚀 开始API调用有效性全面验证"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "INFO",
+    "message": "⏰ 开始时间: 2026-04-28 16:22:57.628518"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "INFO",
+    "message": "========================================================================================================================"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "TEST",
+    "message": "📋 测试 1.0: 后端服务状态"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.628",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.633",
+    "level": "INFO",
+    "message": "📊 后端状态: {\n    \"api_host\": \"je359gfj22.re.qweatherapi.com\",\n    \"hefeng_enabled\": false,\n    \"kid\": \"CJ59BRBWA7\",\n    \"status\": \"ok\",\n    \"supported_cities\": [\n        \"北京\",\n        \"上海\",\n        \"广州\",\n        \"深圳\",\n        \"杭州\",\n        \"成都\"\n    ]\n}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.633",
+    "level": "SUCCESS",
+    "message": "✅ 后端服务正常"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.634",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.634",
+    "level": "TEST",
+    "message": "📋 测试 2.1: 后端API - 北京"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.634",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.634",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=北京"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "INFO",
+    "message": "⏱️  耗时: 1.16ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"100\", \"pop\": \"20\", \"tempMax\": \"22\", \"tempMin\": \"12\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"101\", \"pop\": \"30\", \"tempMax\": \"24\", \"tempMin\": \"14\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"102\", \"pop\": \"40\", \"tempMax\": \"26\", \"tempMin\": \"16\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"100\", \"pop\": \"10\", \"tempMax\": \"28\", \"tempMin\": \"18\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"300\", \"pop\": \"70\", \"tempMax\": \"25\", \"tempMin\": \"15\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "TEST",
+    "message": "📋 测试 2.2: 后端API - 上海"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.635",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=上海"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "INFO",
+    "message": "⏱️  耗时: 1.09ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"305\", \"pop\": \"85\", \"tempMax\": \"22\", \"tempMin\": \"13\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"300\", \"pop\": \"70\", \"tempMax\": \"21\", \"tempMin\": \"12\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"100\", \"pop\": \"20\", \"tempMax\": \"24\", \"tempMin\": \"15\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"101\", \"pop\": \"30\", \"tempMax\": \"26\", \"tempMin\": \"17\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"102\", \"pop\": \"40\", \"tempMax\": \"25\", \"tempMin\": \"16\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "TEST",
+    "message": "📋 测试 2.3: 后端API - 广州"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.636",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=广州"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "INFO",
+    "message": "⏱️  耗时: 1.10ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"102\", \"pop\": \"60\", \"tempMax\": \"30\", \"tempMin\": \"22\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"300\", \"pop\": \"80\", \"tempMax\": \"31\", \"tempMin\": \"23\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"301\", \"pop\": \"70\", \"tempMax\": \"29\", \"tempMin\": \"22\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"101\", \"pop\": \"50\", \"tempMax\": \"30\", \"tempMin\": \"23\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"100\", \"pop\": \"30\", \"tempMax\": \"32\", \"tempMin\": \"24\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "TEST",
+    "message": "📋 测试 2.4: 后端API - 深圳"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.637",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=深圳"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "INFO",
+    "message": "⏱️  耗时: 0.98ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"101\", \"pop\": \"35\", \"tempMax\": \"29\", \"tempMin\": \"22\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"102\", \"pop\": \"45\", \"tempMax\": \"30\", \"tempMin\": \"23\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"100\", \"pop\": \"20\", \"tempMax\": \"29\", \"tempMin\": \"22\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"300\", \"pop\": \"55\", \"tempMax\": \"28\", \"tempMin\": \"21\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"305\", \"pop\": \"65\", \"tempMax\": \"27\", \"tempMin\": \"20\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "TEST",
+    "message": "📋 测试 2.5: 后端API - 杭州"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.638",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=杭州"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "INFO",
+    "message": "⏱️  耗时: 0.98ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"101\", \"pop\": \"40\", \"tempMax\": \"23\", \"tempMin\": \"14\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"102\", \"pop\": \"50\", \"tempMax\": \"24\", \"tempMin\": \"15\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"100\", \"pop\": \"20\", \"tempMax\": \"23\", \"tempMin\": \"14\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"300\", \"pop\": \"60\", \"tempMax\": \"22\", \"tempMin\": \"13\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"305\", \"pop\": \"70\", \"tempMax\": \"21\", \"tempMin\": \"12\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "TEST",
+    "message": "📋 测试 2.6: 后端API - 成都"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.639",
+    "level": "INFO",
+    "message": "📡 请求URL: http://127.0.0.1:5000/api/weather/7d?location=成都"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "✅ 状态码: 200"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "⏱️  耗时: 0.99ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Server': 'Werkzeug/3.1.8 Python/3.9.6', 'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/json', 'Content-Length': '989', 'Access-Control-Allow-Origin': '*', 'Connection': 'close'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"code\": \"200\", \"daily\": [{\"date\": \"2026-04-28\", \"iconDay\": \"200\", \"pop\": \"50\", \"tempMax\": \"21\", \"tempMin\": \"12\"}, {\"date\": \"2026-04-29\", \"iconDay\": \"201\", \"pop\": \"60\", \"tempMax\": \"23\", \"tempMin\": \"14\"}, {\"date\": \"2026-04-30\", \"iconDay\": \"202\", \"pop\": \"70\", \"tempMax\": \"20\", \"tempMin\": \"12\"}, {\"date\": \"2026-05-01\", \"iconDay\": \"300\", \"pop\": \"80\", \"tempMax\": \"19\", \"tempMin\": \"11\"}, {\"date\": \"2026-05-02\", \"iconDay\": \"200\", \"pop\": \"50\", \"tempMax\": \"22\", \"tempMin\": \"13\"}, {\"date\": \"2026-05-03\", \"iconD..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "SUCCESS",
+    "message": "🎉 测试成功！数据来源: mock"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "WARNING",
+    "message": "⚠️  当前使用Mock数据！"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "\n========================================================================================================================"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "🔍 测试和风天气API直接调用"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "TEST",
+    "message": "\n===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "TEST",
+    "message": "📋 测试 3.1: 和风天气API - 上海"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "TEST",
+    "message": "===================================================================================================="
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "📡 请求URL: https://je359gfj22.re.qweatherapi.com/v7/weather/7d?location=101020100"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.640",
+    "level": "INFO",
+    "message": "📋 请求头: {'Authorization': 'Bearer eyJhbGciOiJFZERTQSIsImtpZCI6IkNKNTlCUkJXQTciLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiIzNUtYMkFCQVdOIiwiaWF0IjoxNzc3MzYzODYzLCJleHAiOjIwOTI3MjM4OTN9.7c_gY20rDzhmuLLUsWzdJ3sGDyobvUqGyQJGUnFqEhT_D_lQzqlSWA32PByJiAiMN_FXUEeTtVqJgEhVFj2DCQ', 'Accept': 'application/json'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.828",
+    "level": "INFO",
+    "message": "✅ 状态码: 401"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.828",
+    "level": "INFO",
+    "message": "⏱️  耗时: 187.93ms"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.828",
+    "level": "DEBUG",
+    "message": "📋 响应头: {'Date': 'Tue, 28 Apr 2026 08:22:57 GMT', 'Content-Type': 'application/problem+json', 'Content-Length': '160', 'Connection': 'keep-alive', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': '*', 'Access-Control-Allow-Headers': '*', 'Content-Encoding': 'gzip'}"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.828",
+    "level": "INFO",
+    "message": "📊 响应数据: {\"error\": {\"status\": 401, \"type\": \"https://dev.qweather.com/docs/resource/error-code/#unauthorized\", \"title\": \"Unauthorized\", \"detail\": \"Authentication failed, check your KEY/Token or Host.\"}}..."
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.828",
+    "level": "ERROR",
+    "message": "❌ 和风天气API返回错误: None"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "\n========================================================================================================================"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "📊 测试总结报告"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "========================================================================================================================"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "⏰ 结束时间: 2026-04-28 16:22:57.830086"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "✅ 后端状态检查: 成功"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "✅ 后端API测试: 6/6 成功"
+  },
+  {
+    "timestamp": "2026-04-28 16:22:57.830",
+    "level": "REPORT",
+    "message": "✅ 和风天气API: 失败"
+  }
+]

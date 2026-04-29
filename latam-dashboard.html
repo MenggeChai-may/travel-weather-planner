@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LATAM 地区发展深度分析仪表盘</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .gradient-latam {
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+        }
+        
+        .card-hover {
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .metric-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .insight-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+            border-left: 4px solid #10b981;
+        }
+        
+        .warning-card {
+            background: linear-gradient(145deg, #ffffff 0%, #fefce8 100%);
+            border-left: 4px solid #eab308;
+        }
+        
+        .danger-card {
+            background: linear-gradient(145deg, #ffffff 0%, #fef2f2 100%);
+            border-left: 4px solid #ef4444;
+        }
+        
+        .comparison-bar {
+            transition: width 1s ease-out;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-active {
+            background: #059669;
+            color: white;
+        }
+        
+        .tab-inactive {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        
+        .tab-inactive:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        
+        .heatmap-cell {
+            transition: all 0.2s ease;
+        }
+        
+        .heatmap-cell:hover {
+            transform: scale(1.02);
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 220px;
+        }
+        
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .score-excellent { background: #dcfce7; color: #166534; }
+        .score-good { background: #fef9c3; color: #854d0e; }
+        .score-average { background: #ffedd5; color: #9a3412; }
+        .score-poor { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 gradient-latam rounded-xl flex items-center justify-center">
+                        <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-800">LATAM 地区发展深度分析</h1>
+                        <p class="text-sm text-slate-500">多维度指标对比 · 衍生指标计算 · 战略洞察</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-sm rounded-full font-medium">
+                        数据更新: 2026年1月
+                    </span>
+                    <button onclick="exportReport()" class="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm rounded-lg hover:bg-slate-700 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        导出报告
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-6 max-w-7xl mx-auto">
+        <!-- Region Tabs -->
+        <div class="flex gap-2 mb-6">
+            <button onclick="switchView('overview')" id="tab-overview" class="tab-active px-4 py-2 rounded-lg text-sm font-medium transition-all">全景概览</button>
+            <button onclick="switchView('efficiency')" id="tab-efficiency" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition-all">效率分析</button>
+            <button onclick="switchView('growth')" id="tab-growth" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition-all">增长潜力</button>
+            <button onclick="switchView('comparison')" id="tab-comparison" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition-all">区域对比</button>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-700 rounded-2xl p-6 text-white mb-6 fade-in">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-white"></i>
+                </div>
+                <h2 class="text-lg font-semibold">执行摘要</h2>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-6">
+                <div class="bg-white/10 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="score-badge score-good">B+</span>
+                        <span class="font-medium">LATAM 综合评分</span>
+                    </div>
+                    <p class="text-sm text-white/80">BR 表现优于 MX，但两者均处于发展早期阶段。LATAM 整体 GMV 效率 (GMV/AAC) 为 $0.32，低于成熟市场。</p>
+                </div>
+                
+                <div class="bg-white/10 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i>
+                        <span class="font-medium">核心问题</span>
+                    </div>
+                    <p class="text-sm text-white/80">转化漏斗严重漏水：AAC→MAC 转化率仅 37%，MAC→DAC 仅 5.6%，远低于 CN (65% / 17%)。</p>
+                </div>
+                
+                <div class="bg-white/10 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i>
+                        <span class="font-medium">战略机会</span>
+                    </div>
+                    <p class="text-sm text-white/80">MX 的高 AOV ($15.9) 显示用户质量优良，若转化率提升至 BR 水平，GMV 可增长 40%+。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Derived Metrics Dashboard -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <!-- GMV Efficiency -->
+            <div class="metric-card card-hover rounded-2xl p-5 fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-slate-500 font-medium">GMV 效率 (GMV/AAC)</span>
+                    <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                        <i data-lucide="zap" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-bold text-slate-800 mb-2">$0.32</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500">MX: $0.39</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-slate-500">BR: $0.28</span>
+                </div>
+                <div class="mt-2 text-xs text-amber-600">
+                    <i data-lucide="arrow-down" class="w-3 h-3 inline"></i>
+                    低于 CN ($0.65) 和 GB ($0.79)
+                </div>
+            </div>
+
+            <!-- Purchase Frequency -->
+            <div class="metric-card card-hover rounded-2xl p-5 fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-slate-500 font-medium">购买频次 (MAC月下单)</span>
+                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i data-lucide="repeat" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-bold text-slate-800 mb-2">1.73</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500">MX: 1.67</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-slate-500">BR: 1.79</span>
+                </div>
+                <div class="mt-2 text-xs text-red-500">
+                    <i data-lucide="arrow-down" class="w-3 h-3 inline"></i>
+                    远低于 CN (5.20)，用户粘性不足
+                </div>
+            </div>
+
+            <!-- Conversion Rate AAC→MAC -->
+            <div class="metric-card card-hover rounded-2xl p-5 fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-slate-500 font-medium">AAC→MAC 转化率</span>
+                    <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i data-lucide="filter" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-bold text-slate-800 mb-2">37.3%</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500">MX: 37.3%</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-slate-500">BR: 36.2%</span>
+                </div>
+                <div class="mt-2 text-xs text-red-500">
+                    <i data-lucide="arrow-down" class="w-3 h-3 inline"></i>
+                    低于 CN (65%) 和 SEA (52%)
+                </div>
+            </div>
+
+            <!-- User Value -->
+            <div class="metric-card card-hover rounded-2xl p-5 fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm text-slate-500 font-medium">单用户价值 (LTV估算)</span>
+                    <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                        <i data-lucide="gem" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+                </div>
+                <div class="text-2xl font-bold text-slate-800 mb-2">$5.4</div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-500">MX: $6.5</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="text-slate-500">BR: $4.7</span>
+                </div>
+                <div class="mt-2 text-xs text-emerald-600">
+                    <i data-lucide="arrow-up" class="w-3 h-3 inline"></i>
+                    MX 用户价值高于 BR 38%
+                </div>
+            </div>
+        </div>
+
+        <!-- Deep Insights Section -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+            <!-- Insight 1: Funnel Analysis -->
+            <div class="insight-card rounded-2xl p-6 fade-in">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                        <i data-lucide="git-branch" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-800">转化漏斗深度分析</h3>
+                        <p class="text-sm text-slate-500">各阶段转化率对比</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-600">AAC → MAC (买家→消费者)</span>
+                            <span class="font-semibold text-slate-800">LATAM: 37% | CN: 65%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3">
+                            <div class="bg-emerald-500 h-3 rounded-full" style="width: 37%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">洞察: 大量买家未转化为消费者，潜客运营存在巨大提升空间</p>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-600">MAC → DAC (月活→日活)</span>
+                            <span class="font-semibold text-slate-800">LATAM: 5.6% | CN: 17%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3">
+                            <div class="bg-amber-500 h-3 rounded-full" style="width: 5.6%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">洞察: 日活跃度极低，用户习惯尚未养成，需加强日活运营</p>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-slate-600">复购率 (30天)</span>
+                            <span class="font-semibold text-slate-800">LATAM: 42% | CN: 83%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3">
+                            <div class="bg-red-500 h-3 rounded-full" style="width: 42%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">洞察: 复购率仅为 CN 的一半，用户留存和再激活是核心痛点</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insight 2: Regional Positioning -->
+            <div class="insight-card rounded-2xl p-6 fade-in">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-800">LATAM 全球定位</h3>
+                        <p class="text-sm text-slate-500">发展阶段与特征对比</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3 p-3 bg-white rounded-lg border border-slate-200">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-800">发展阶段: 早期成长期</p>
+                            <p class="text-xs text-slate-500">AAC 规模仅为 CN 的 3%，但增速潜力大。类比 CN 2018-2019 年阶段。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3 p-3 bg-white rounded-lg border border-slate-200">
+                        <div class="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-800">市场特征: 高客单价 + 低频次</p>
+                            <p class="text-xs text-slate-500">MX AOV ($15.9) 接近 CN，但购买频次仅 1.67 次/月 (CN: 5.2)。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3 p-3 bg-white rounded-lg border border-slate-200">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-800">竞争格局: BR 领先，MX 追赶</p>
+                            <p class="text-xs text-slate-500">BR 规模是 MX 的 2 倍，但 MX 用户质量更高 (AOV +43%, 复购率相近)。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3 p-3 bg-white rounded-lg border border-slate-200">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-800">与新兴市场对比: 优于 GB，追赶 SEA</p>
+                            <p class="text-xs text-slate-500">BR 的 AAC (15.8K) 已超过 GB (13.1K)，但远低于 SEA (312K)。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategic Insights -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-6 fade-in">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">战略洞察与建议</h3>
+                    <p class="text-sm text-slate-500">基于数据推导的核心策略</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Strategy 1 -->
+                <div class="danger-card rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-600 font-bold text-sm">1</span>
+                        <h4 class="font-semibold text-slate-800">紧急: 修复转化漏斗</h4>
+                    </div>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <p><strong>问题:</strong> AAC→MAC 转化率 (37%) 比 CN 低 28 个百分点</p>
+                        <p><strong>影响:</strong> 若提升至 CN 水平，MAC 可从 8.7K 增至 15.4K (+77%)</p>
+                        <p><strong>行动:</strong> 优化首单体验、降低首次购买门槛、加强潜客教育</p>
+                    </div>
+                    <div class="mt-3 p-2 bg-red-50 rounded-lg">
+                        <p class="text-xs text-red-700 font-medium">预期收益: GMV 增长 $2.4M (+38%)</p>
+                    </div>
+                </div>
+
+                <!-- Strategy 2 -->
+                <div class="warning-card rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 font-bold text-sm">2</span>
+                        <h4 class="font-semibold text-slate-800">重点: 提升购买频次</h4>
+                    </div>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <p><strong>问题:</strong> 月购买频次仅 1.73 次，为 CN 的 33%</p>
+                        <p><strong>影响:</strong> 频次提升至 3 次，GMV 可增长 73%</p>
+                        <p><strong>行动:</strong> 会员体系、订阅服务、个性化推荐、限时活动</p>
+                    </div>
+                    <div class="mt-3 p-2 bg-amber-50 rounded-lg">
+                        <p class="text-xs text-amber-700 font-medium">预期收益: GMV 增长 $4.6M (+73%)</p>
+                    </div>
+                </div>
+
+                <!-- Strategy 3 -->
+                <div class="insight-card rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold text-sm">3</span>
+                        <h4 class="font-semibold text-slate-800">机会: 发挥 MX 高价值优势</h4>
+                    </div>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <p><strong>发现:</strong> MX AOV ($15.9) 比 BR 高 43%，用户质量优良</p>
+                        <p><strong>策略:</strong> 将 MX 作为高价值市场重点运营，而非单纯追求规模</p>
+                        <p><strong>行动:</strong> 高端商品引入、VIP 服务、品牌合作</p>
+                    </div>
+                    <div class="mt-3 p-2 bg-emerald-50 rounded-lg">
+                        <p class="text-xs text-emerald-700 font-medium">战略意义: 建立差异化定位，避免与 BR 同质化竞争</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+            <!-- Efficiency Comparison -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-slate-800">GMV 效率对比 (GMV/AAC)</h3>
+                    <span class="text-xs text-slate-500">单位: $</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="efficiencyChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">洞察: GB 效率最高 ($0.79)，LATAM 仅为 $0.32，存在 2.5 倍提升空间</p>
+            </div>
+
+            <!-- Growth Potential Matrix -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-slate-800">增长潜力矩阵</h3>
+                    <span class="text-xs text-slate-500">规模 vs 效率</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="matrixChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">洞察: LATAM 处于低规模-低效率象限，应优先提升效率而非盲目扩张</p>
+            </div>
+        </div>
+
+        <!-- Comprehensive Comparison Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-slate-800">全维度对比分析</h3>
+                <div class="flex items-center gap-4 text-xs">
+                    <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded">LATAM 优秀</span>
+                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded">LATAM 待提升</span>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50">
+                            <th class="text-left py-3 px-3 font-medium text-slate-600">指标维度</th>
+                            <th class="text-center py-3 px-3 font-medium text-slate-600">CN</th>
+                            <th class="text-center py-3 px-3 font-medium text-slate-600">SEA</th>
+                            <th class="text-center py-3 px-3 font-medium text-slate-600">GB</th>
+                            <th class="text-center py-3 px-3 font-medium text-emerald-600 bg-emerald-50">MX</th>
+                            <th class="text-center py-3 px-3 font-medium text-emerald-600 bg-emerald-50">BR</th>
+                            <th class="text-center py-3 px-3 font-medium text-slate-500">LATAM 差距</th>
+                            <th class="text-left py-3 px-3 font-medium text-slate-600">战略意义</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTable">
+                        <!-- Generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ROI Calculator -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white fade-in">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i data-lucide="calculator" class="w-5 h-5 text-white"></i>
+                </div>
+                <h3 class="text-lg font-semibold">ROI 测算: 若 LATAM 达到 CN 水平</h3>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-4">
+                <div class="bg-white/10 rounded-xl p-4">
+                    <p class="text-sm text-white/70 mb-1">当前 GMV</p>
+                    <p class="text-2xl font-bold">$6.4M</p>
+                    <p class="text-xs text-white/60">MX: $3.1M + BR: $4.5M</p>
+                </div>
+                
+                <div class="bg-white/10 rounded-xl p-4">
+                    <p class="text-sm text-white/70 mb-1">目标 GMV (CN 效率)</p>
+                    <p class="text-2xl font-bold">$15.4M</p>
+                    <p class="text-xs text-white/60">AAC × CN 的 GMV/AAC ($0.65)</p>
+                </div>
+                
+                <div class="bg-white/10 rounded-xl p-4">
+                    <p class="text-sm text-white/70 mb-1">增长空间</p>
+                    <p class="text-2xl font-bold text-emerald-200">+$9.0M</p>
+                    <p class="text-xs text-white/60">+141% 增长</p>
+                </div>
+                
+                <div class="bg-white/10 rounded-xl p-4">
+                    <p class="text-sm text-white/70 mb-1">关键杠杆</p>
+                    <p class="text-sm font-medium">转化提升 28%</p>
+                    <p class="text-sm font-medium">频次提升 200%</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Comprehensive Data Analysis
+        const regionMetrics = {
+            cn: { 
+                name: 'CN', aac: 808, mac: 524, dac: 90.8, gmv: 524000, aov: 13.2, 
+                aacToMac: 65, macToDac: 17.3, repurchase: 83, frequency: 5.20,
+                gmvPerAac: 0.65, gmvPerMac: 1.00
+            },
+            sea: { 
+                name: 'SEA', aac: 312.8, mac: 162.5, dac: 22.5, gmv: 193309, aov: 5.8,
+                aacToMac: 52, macToDac: 13.8, repurchase: 77, frequency: 4.10,
+                gmvPerAac: 0.62, gmvPerMac: 1.19
+            },
+            id: { 
+                name: 'ID', aac: 127.7, mac: 61.2, dac: 7.3, gmv: 47656, aov: 4.7,
+                aacToMac: 48, macToDac: 12.0, repurchase: 72, frequency: 3.60,
+                gmvPerAac: 0.37, gmvPerMac: 0.78
+            },
+            gb: { 
+                name: 'GB', aac: 13.1, mac: 4.1, dac: 0.25, gmv: 10381, aov: 36.3,
+                aacToMac: 31, macToDac: 6.1, repurchase: 48, frequency: 1.80,
+                gmvPerAac: 0.79, gmvPerMac: 2.53
+            },
+            mx: { 
+                name: 'MX', aac: 8.0, mac: 3.0, dac: 0.17, gmv: 3108, aov: 15.9,
+                aacToMac: 37.3, macToDac: 5.6, repurchase: 42, frequency: 1.67,
+                gmvPerAac: 0.39, gmvPerMac: 1.04
+            },
+            br: { 
+                name: 'BR', aac: 15.8, mac: 5.7, dac: 0.41, gmv: 4459, aov: 11.1,
+                aacToMac: 36.2, macToDac: 7.1, repurchase: 43, frequency: 1.79,
+                gmvPerAac: 0.28, gmvPerMac: 0.78
+            }
+        };
+
+        // Initialize Charts
+        function initCharts() {
+            // Efficiency Chart
+            const effCtx = document.getElementById('efficiencyChart').getContext('2d');
+            new Chart(effCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['CN', 'SEA', 'GB', 'MX', 'BR'],
+                    datasets: [{
+                        label: 'GMV/AAC ($)',
+                        data: [0.65, 0.62, 0.79, 0.39, 0.28],
+                        backgroundColor: ['#64748b', '#64748b', '#eab308', '#10b981', '#14b8a6'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Matrix Chart (Scatter)
+            const matrixCtx = document.getElementById('matrixChart').getContext('2d');
+            new Chart(matrixCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '各地区',
+                        data: [
+                            { x: 808, y: 0.65, label: 'CN' },
+                            { x: 312.8, y: 0.62, label: 'SEA' },
+                            { x: 13.1, y: 0.79, label: 'GB' },
+                            { x: 8.0, y: 0.39, label: 'MX' },
+                            { x: 15.8, y: 0.28, label: 'BR' }
+                        ],
+                        backgroundColor: ['#64748b', '#64748b', '#eab308', '#10b981', '#14b8a6'],
+                        pointRadius: 12,
+                        pointHoverRadius: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw.label + ': AAC=' + context.raw.x + 'K, 效率=$' + context.raw.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'AAC 规模 (K)' },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'GMV 效率 ($/AAC)' },
+                            grid: { color: '#f1f5f9' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate Comparison Table
+        function generateComparisonTable() {
+            const metrics = [
+                { name: 'AAC 规模 (K)', key: 'aac', unit: '', higher: 'better' },
+                { name: 'AAC→MAC 转化率', key: 'aacToMac', unit: '%', higher: 'better' },
+                { name: 'MAC→DAC 转化率', key: 'macToDac', unit: '%', higher: 'better' },
+                { name: '30天复购率', key: 'repurchase', unit: '%', higher: 'better' },
+                { name: '月购买频次', key: 'frequency', unit: '', higher: 'better' },
+                { name: 'AOV', key: 'aov', unit: '$', higher: 'neutral' },
+                { name: 'GMV/AAC 效率', key: 'gmvPerAac', unit: '$', higher: 'better' }
+            ];
+
+            const tbody = document.getElementById('comparisonTable');
+            tbody.innerHTML = '';
+
+            metrics.forEach(metric => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50';
+                
+                const cn = regionMetrics.cn[metric.key];
+                const sea = regionMetrics.sea[metric.key];
+                const gb = regionMetrics.gb[metric.key];
+                const mx = regionMetrics.mx[metric.key];
+                const br = regionMetrics.br[metric.key];
+                const latamAvg = ((mx + br) / 2).toFixed(metric.key === 'aac' ? 1 : metric.unit === '%' ? 0 : 2);
+                
+                // Calculate gap vs CN
+                const gap = (((mx + br) / 2 / cn - 1) * 100).toFixed(0);
+                const gapText = gap > 0 ? `+${gap}%` : `${gap}%`;
+                const gapColor = gap > -20 ? 'text-emerald-600' : 'text-red-500';
+                
+                // Strategic meaning
+                let meaning = '';
+                if (metric.key === 'aacToMac') meaning = '核心漏斗，提升空间最大';
+                else if (metric.key === 'frequency') meaning = '用户习惯培养，长期工程';
+                else if (metric.key === 'repurchase') meaning = '留存能力，需加强运营';
+                else if (metric.key === 'aov') meaning = 'MX 优势明显，BR 需提升';
+                else if (metric.key === 'gmvPerAac') meaning = '综合效率，核心北极星指标';
+                else meaning = '规模差距，需持续投入';
+                
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-medium text-slate-700">${metric.name}</td>
+                    <td class="py-3 px-3 text-center text-slate-600">${cn}${metric.unit}</td>
+                    <td class="py-3 px-3 text-center text-slate-600">${sea}${metric.unit}</td>
+                    <td class="py-3 px-3 text-center text-slate-600">${gb}${metric.unit}</td>
+                    <td class="py-3 px-3 text-center font-medium text-emerald-700 bg-emerald-50/50">${mx}${metric.unit}</td>
+                    <td class="py-3 px-3 text-center font-medium text-teal-700 bg-teal-50/50">${br}${metric.unit}</td>
+                    <td class="py-3 px-3 text-center ${gapColor} font-medium">${gapText}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500">${meaning}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Switch View
+        function switchView(view) {
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.className = 'tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition-all';
+            });
+            document.getElementById(`tab-${view}`).className = 'tab-active px-4 py-2 rounded-lg text-sm font-medium transition-all';
+        }
+
+        // Export Report
+        function exportReport() {
+            alert('深度分析报告导出功能开发中...\n\n将包含:\n- 转化漏斗详细分析\n- 区域定位矩阵\n- ROI 测算模型\n- 战略建议优先级');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initCharts();
+            generateComparisonTable();
+        });
+    </script>
+</body>
+</html>

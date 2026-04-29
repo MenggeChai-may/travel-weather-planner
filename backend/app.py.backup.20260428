@@ -1,0 +1,152 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import requests
+import json
+
+app = Flask(__name__)
+CORS(app)  # 允许跨域请求
+
+# 模拟天气数据（当真实API不可用时使用）
+MOCK_WEATHER_DATA = {
+    "北京": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "22", "tempMin": "12", "iconDay": "100", "pop": "20"},
+            {"date": "2026-04-29", "tempMax": "24", "tempMin": "14", "iconDay": "101", "pop": "30"},
+            {"date": "2026-04-30", "tempMax": "26", "tempMin": "16", "iconDay": "102", "pop": "40"},
+            {"date": "2026-05-01", "tempMax": "28", "tempMin": "18", "iconDay": "100", "pop": "10"},
+            {"date": "2026-05-02", "tempMax": "25", "tempMin": "15", "iconDay": "300", "pop": "70"},
+            {"date": "2026-05-03", "tempMax": "23", "tempMin": "13", "iconDay": "301", "pop": "80"},
+            {"date": "2026-05-04", "tempMax": "26", "tempMin": "14", "iconDay": "100", "pop": "10"}
+        ]
+    },
+    "上海": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "22", "tempMin": "13", "iconDay": "305", "pop": "85"},
+            {"date": "2026-04-29", "tempMax": "21", "tempMin": "12", "iconDay": "300", "pop": "70"},
+            {"date": "2026-04-30", "tempMax": "24", "tempMin": "15", "iconDay": "100", "pop": "20"},
+            {"date": "2026-05-01", "tempMax": "26", "tempMin": "17", "iconDay": "101", "pop": "30"},
+            {"date": "2026-05-02", "tempMax": "25", "tempMin": "16", "iconDay": "102", "pop": "40"},
+            {"date": "2026-05-03", "tempMax": "27", "tempMin": "18", "iconDay": "100", "pop": "20"},
+            {"date": "2026-05-04", "tempMax": "28", "tempMin": "19", "iconDay": "101", "pop": "30"}
+        ]
+    },
+    "广州": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "30", "tempMin": "22", "iconDay": "102", "pop": "60"},
+            {"date": "2026-04-29", "tempMax": "31", "tempMin": "23", "iconDay": "300", "pop": "80"},
+            {"date": "2026-04-30", "tempMax": "29", "tempMin": "22", "iconDay": "301", "pop": "70"},
+            {"date": "2026-05-01", "tempMax": "30", "tempMin": "23", "iconDay": "101", "pop": "50"},
+            {"date": "2026-05-02", "tempMax": "32", "tempMin": "24", "iconDay": "100", "pop": "30"},
+            {"date": "2026-05-03", "tempMax": "33", "tempMin": "25", "iconDay": "102", "pop": "40"},
+            {"date": "2026-05-04", "tempMax": "31", "tempMin": "23", "iconDay": "300", "pop": "70"}
+        ]
+    },
+    "深圳": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "29", "tempMin": "22", "iconDay": "101", "pop": "50"},
+            {"date": "2026-04-29", "tempMax": "30", "tempMin": "23", "iconDay": "300", "pop": "70"},
+            {"date": "2026-04-30", "tempMax": "28", "tempMin": "22", "iconDay": "301", "pop": "80"},
+            {"date": "2026-05-01", "tempMax": "29", "tempMin": "23", "iconDay": "102", "pop": "60"},
+            {"date": "2026-05-02", "tempMax": "31", "tempMin": "24", "iconDay": "100", "pop": "30"},
+            {"date": "2026-05-03", "tempMax": "32", "tempMin": "25", "iconDay": "101", "pop": "40"},
+            {"date": "2026-05-04", "tempMax": "30", "tempMin": "23", "iconDay": "300", "pop": "60"}
+        ]
+    },
+    "杭州": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "23", "tempMin": "14", "iconDay": "100", "pop": "20"},
+            {"date": "2026-04-29", "tempMax": "25", "tempMin": "16", "iconDay": "101", "pop": "30"},
+            {"date": "2026-04-30", "tempMax": "27", "tempMin": "18", "iconDay": "102", "pop": "40"},
+            {"date": "2026-05-01", "tempMax": "24", "tempMin": "16", "iconDay": "300", "pop": "70"},
+            {"date": "2026-05-02", "tempMax": "22", "tempMin": "14", "iconDay": "301", "pop": "80"},
+            {"date": "2026-05-03", "tempMax": "24", "tempMin": "15", "iconDay": "100", "pop": "20"},
+            {"date": "2026-05-04", "tempMax": "26", "tempMin": "17", "iconDay": "101", "pop": "30"}
+        ]
+    },
+    "成都": {
+        "daily": [
+            {"date": "2026-04-28", "tempMax": "21", "tempMin": "12", "iconDay": "200", "pop": "50"},
+            {"date": "2026-04-29", "tempMax": "23", "tempMin": "14", "iconDay": "201", "pop": "60"},
+            {"date": "2026-04-30", "tempMax": "20", "tempMin": "12", "iconDay": "202", "pop": "70"},
+            {"date": "2026-05-01", "tempMax": "19", "tempMin": "11", "iconDay": "300", "pop": "80"},
+            {"date": "2026-05-02", "tempMax": "22", "tempMin": "13", "iconDay": "200", "pop": "50"},
+            {"date": "2026-05-03", "tempMax": "24", "tempMin": "14", "iconDay": "201", "pop": "40"},
+            {"date": "2026-05-04", "tempMax": "21", "tempMin": "12", "iconDay": "100", "pop": "20"}
+        ]
+    }
+}
+
+@app.route('/api/weather/7d', methods=['GET'])
+def get_weather_7d():
+    location = request.args.get('location', '')
+    
+    if not location:
+        return jsonify({"code": "400", "message": "缺少location参数"}), 400
+    
+    # 标准化城市名称
+    location = location.strip()
+    
+    # 打印请求日志
+    print(f"🎯 收到天气请求: {location}")
+    
+    # 获取模拟天气数据
+    if location in MOCK_WEATHER_DATA:
+        data = MOCK_WEATHER_DATA[location]
+        print("✅ 返回城市模拟数据")
+        return jsonify({
+            "code": "200",
+            "message": "success",
+            "daily": data["daily"],
+            "data_source": "city_mock_data"
+        })
+    else:
+        # 对于未知城市，返回默认数据
+        print("⚠️ 返回默认数据")
+        return jsonify({
+            "code": "200",
+            "message": "success",
+            "daily": [
+                {"date": "2026-04-28", "tempMax": "25", "tempMin": "15", "iconDay": "100", "pop": "30"},
+                {"date": "2026-04-29", "tempMax": "26", "tempMin": "16", "iconDay": "101", "pop": "40"},
+                {"date": "2026-04-30", "tempMax": "27", "tempMin": "17", "iconDay": "102", "pop": "50"},
+                {"date": "2026-05-01", "tempMax": "28", "tempMin": "18", "iconDay": "100", "pop": "20"},
+                {"date": "2026-05-02", "tempMax": "25", "tempMin": "15", "iconDay": "300", "pop": "70"},
+                {"date": "2026-05-03", "tempMax": "24", "tempMin": "14", "iconDay": "301", "pop": "80"},
+                {"date": "2026-05-04", "tempMax": "26", "tempMin": "16", "iconDay": "100", "pop": "30"}
+            ],
+            "data_source": "default_data"
+        })
+
+@app.route('/api/city/lookup', methods=['GET'])
+def lookup_city():
+    location = request.args.get('location', '')
+    
+    if not location:
+        return jsonify({"code": "400", "message": "缺少location参数"}), 400
+    
+    # 返回模拟的城市信息
+    city_info = {
+        "北京": {"id": "101010100", "name": "北京"},
+        "上海": {"id": "101020100", "name": "上海"},
+        "广州": {"id": "101280101", "name": "广州"},
+        "深圳": {"id": "101280601", "name": "深圳"},
+        "杭州": {"id": "101210101", "name": "杭州"},
+        "成都": {"id": "101270101", "name": "成都"}
+    }
+    
+    if location in city_info:
+        return jsonify({
+            "code": "200",
+            "message": "success",
+            "location": [city_info[location]]
+        })
+    else:
+        # 对于未知城市，返回默认信息
+        return jsonify({
+            "code": "200",
+            "message": "success",
+            "location": [{"id": "101010100", "name": location}]
+        })
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)

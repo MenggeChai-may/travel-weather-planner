@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LATAM市场与全球地区对比分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title .icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+        }
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .highlight-title {
+            font-weight: 600;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        .comparison-table tr:hover {
+            background: #f5f5f5;
+        }
+        .region-mx { background: #e8f5e9; color: #2e7d32; font-weight: 600; }
+        .region-br { background: #fff3e0; color: #ef6c00; font-weight: 600; }
+        .region-cn { background: #fce4ec; color: #c2185b; font-weight: 600; }
+        .region-sea { background: #e3f2fd; color: #1565c0; font-weight: 600; }
+        .region-gb { background: #f3e5f5; color: #7b1fa2; font-weight: 600; }
+        .trend-up { color: #4caf50; }
+        .trend-down { color: #f44336; }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .insight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        .insight-box h4 {
+            margin-bottom: 10px;
+        }
+        .insight-box ul {
+            margin-left: 20px;
+        }
+        .insight-box li {
+            margin: 5px 0;
+        }
+        .metric-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .badge-high { background: #c8e6c9; color: #2e7d32; }
+        .badge-medium { background: #fff9c4; color: #f57f17; }
+        .badge-low { background: #ffcdd2; color: #c62828; }
+        .latam-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .latam-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #d35400;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌎 LATAM市场与全球地区对比分析报告</h1>
+            <p>基于AAC/MAC/DAC/GMV/AOV等核心指标的多维度对比 | 数据周期: 2025年12月/2026年1月</p>
+        </div>
+
+        <!-- 核心指标概览 -->
+        <div class="dashboard">
+            <div class="card full-width">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">📊</div>
+                    各地区核心指标对比概览
+                </div>
+                <div class="chart-container">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- LATAM内部对比 -->
+        <div class="latam-section">
+            <div class="latam-title">🔥 LATAM内部深度对比：墨西哥(MX) vs 巴西(BR)</div>
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon" style="background: #e8f5e9; color: #2e7d32;">👥</div>
+                        AAC (活跃用户数) 对比
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="latamAACChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">7,952</div>
+                            <div class="stat-label">MX 2025年12月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">15,819</div>
+                            <div class="stat-label">MX 2026年1月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #ef6c00;">10,879</div>
+                            <div class="stat-label">BR 2025年12月</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="highlight-title">💡 关键洞察</div>
+                        <p>巴西AAC基数更高，但墨西哥增长更快：<strong>BR/MX比率从137%降至69%</strong>，显示墨西哥市场正在快速追赶。</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon" style="background: #fff3e0; color: #ef6c00;">🛒</div>
+                        MAC (月活买家数) 对比
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="latamMACChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">3,304</div>
+                            <div class="stat-label">MX 2025年12月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">5,733</div>
+                            <div class="stat-label">MX 2026年1月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #ef6c00;">2,967</div>
+                            <div class="stat-label">BR 2025年12月</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="highlight-title">💡 关键洞察</div>
+                        <p>墨西哥MAC在2026年1月<strong>超越巴西</strong>，转化率提升显著，显示用户购买意愿增强。</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon" style="background: #e3f2fd; color: #1565c0;">💰</div>
+                        AOV (客单价) 对比
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="latamAOVChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">$29.4</div>
+                            <div class="stat-label">MX 2025年12月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">$36.3</div>
+                            <div class="stat-label">MX 2026年1月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #ef6c00;">$33.3</div>
+                            <div class="stat-label">BR 2025年12月</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="highlight-title">💡 关键洞察</div>
+                        <p>墨西哥AOV从$29.4增至$36.3，<strong>增长23.5%</strong>，已超越巴西($33.3)，用户价值提升明显。</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon" style="background: #f3e5f5; color: #7b1fa2;">📈</div>
+                        GMV (商品交易总额) 对比
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="latamGMVChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">$6,754</div>
+                            <div class="stat-label">MX 2025年12月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2e7d32;">$10,381</div>
+                            <div class="stat-label">MX 2026年1月</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #ef6c00;">$5,244</div>
+                            <div class="stat-label">BR 2025年12月</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="highlight-title">💡 关键洞察</div>
+                        <p>墨西哥GMV在2026年1月达到<strong>$10,381K</strong>，约为巴西的2倍，增长势头强劲。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 复购率对比 -->
+        <div class="dashboard">
+            <div class="card full-width">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">🔄</div>
+                    复购率深度对比：LATAM vs 全球
+                </div>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="retentionChart"></canvas>
+                </div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>复购指标</th>
+                            <th class="region-cn">CN</th>
+                            <th class="region-sea">SEA</th>
+                            <th class="region-gb">GB</th>
+                            <th class="region-mx">MX</th>
+                            <th class="region-br">BR</th>
+                            <th>EU4</th>
+                            <th>JP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>上月MAC本月复购率</strong></td>
+                            <td>83%</td>
+                            <td>71%</td>
+                            <td>46%</td>
+                            <td class="region-mx">42%</td>
+                            <td class="region-br">43%</td>
+                            <td>47%</td>
+                            <td>32%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>上月新客本月复购率</strong></td>
+                            <td>36%</td>
+                            <td>45%</td>
+                            <td>21%</td>
+                            <td class="region-mx">29%</td>
+                            <td class="region-br">27%</td>
+                            <td>33%</td>
+                            <td>22%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>上月活跃老客本月复购率</strong></td>
+                            <td>89%</td>
+                            <td>80%</td>
+                            <td>59%</td>
+                            <td class="region-mx">60%</td>
+                            <td class="region-br">62%</td>
+                            <td>48%</td>
+                            <td>55%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>上月流失召回本月复购率</strong></td>
+                            <td>59%</td>
+                            <td>53%</td>
+                            <td>33%</td>
+                            <td class="region-mx">43%</td>
+                            <td class="region-br">40%</td>
+                            <td>30%</td>
+                            <td>35%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="insight-box">
+                    <h4>🎯 LATAM复购率核心发现</h4>
+                    <ul>
+                        <li><strong>整体复购率偏低</strong>：MX/BR的MAC复购率(42-43%)显著低于CN(83%)和SEA(71%)，用户忠诚度有待提升</li>
+                        <li><strong>新客留存较好</strong>：MX新客复购率29%，高于GB(21%)和JP(22%)，显示新用户体验尚可</li>
+                        <li><strong>老客忠诚度高</strong>：MX/BR老客复购率(60-62%)接近GB(59%)，优于EU4(48%)，老用户价值稳固</li>
+                        <li><strong>流失召回能力强</strong>：MX流失召回复购率43%，仅次于CN(59%)，用户挽回效率较高</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 全球对比 -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">🌍</div>
+                    GMV规模全球对比
+                </div>
+                <div class="chart-container">
+                    <canvas id="gmvComparisonChart"></canvas>
+                </div>
+                <div class="highlight-box">
+                    <div class="highlight-title">规模排名</div>
+                    <p>1. CN ($193,309K) | 2. SEA ($108,603K) | 3. GB ($47,656K) | <strong>4. MX ($10,381K)</strong> | 5. BR ($5,244K)</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">💵</div>
+                    AOV客单价全球对比
+                </div>
+                <div class="chart-container">
+                    <canvas id="aovComparisonChart"></canvas>
+                </div>
+                <div class="highlight-box">
+                    <div class="highlight-title">客单价特征</div>
+                    <p>GB最高($47) | JP其次($33.3) | <strong>MX $36.3</strong> | BR $22.7 | SEA最低($5.8)</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333;">📱</div>
+                    MAC/MAU转化率对比
+                </div>
+                <div class="chart-container">
+                    <canvas id="conversionChart"></canvas>
+                </div>
+                <div class="highlight-box">
+                    <div class="highlight-title">转化效率</div>
+                    <p>CN最高(36%) | SEA(23%) | <strong>MX 42%</strong> | BR 47% | LATAM转化效率优秀</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333;">🎯</div>
+                    潜客拉新率对比
+                </div>
+                <div class="chart-container">
+                    <canvas id="acquisitionChart"></canvas>
+                </div>
+                <div class="highlight-box">
+                    <div class="highlight-title">拉新效率</div>
+                    <p>SEA最高(3.1%) | ID-TTS(2.5%) | <strong>MX 1.7%</strong> | BR 1.8% | 仍有提升空间</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关键发现总结 -->
+        <div class="dashboard">
+            <div class="card full-width">
+                <div class="card-title">
+                    <div class="icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">🎯</div>
+                    核心发现与战略建议
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div class="insight-box">
+                        <h4>🔥 LATAM内部差异</h4>
+                        <ul>
+                            <li><strong>墨西哥增长更快</strong>：AAC/MAC/GMV增速均超越巴西，市场潜力更大</li>
+                            <li><strong>巴西基数更大但放缓</strong>：传统优势市场，需防止份额流失</li>
+                            <li><strong>墨西哥AOV提升显著</strong>：从$29.4增至$36.3，用户价值挖掘成功</li>
+                            <li><strong>两国复购率相近</strong>：MX(42%) vs BR(43%)，用户忠诚度水平相当</li>
+                        </ul>
+                    </div>
+                    <div class="insight-box">
+                        <h4>🌍 与全球其他地区差异</h4>
+                        <ul>
+                            <li><strong>规模差距明显</strong>：MX GMV仅为CN的5.4%，SEA的9.6%</li>
+                            <li><strong>复购率偏低</strong>：MX/BR(42-43%)远低于CN(83%)，用户粘性不足</li>
+                            <li><strong>转化率优秀</strong>：MX(42%)、BR(47%)转化效率高于多数地区</li>
+                            <li><strong>AOV中等水平</strong>：MX $36.3高于SEA/ID，低于GB</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 12px;">
+                    <h4 style="color: #2e7d32; margin-bottom: 15px;">📋 战略建议</h4>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">墨西哥市场</strong>
+                            <ul style="margin-top: 10px; margin-left: 18px; font-size: 0.9em;">
+                                <li>加大投入，抓住高速增长窗口期</li>
+                                <li>提升复购率，向CN水平看齐</li>
+                                <li>维持AOV增长势头</li>
+                            </ul>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">巴西市场</strong>
+                            <ul style="margin-top: 10px; margin-left: 18px; font-size: 0.9em;">
+                                <li>防御策略，防止份额被MX侵蚀</li>
+                                <li>提升AOV，缩小与MX差距</li>
+                                <li>激活存量用户，提升复购</li>
+                            </ul>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">整体LATAM</strong>
+                            <ul style="margin-top: 10px; margin-left: 18px; font-size: 0.9em;">
+                                <li>学习CN用户运营经验</li>
+                                <li>保持高转化效率优势</li>
+                                <li>差异化定位，避免与SEA价格战</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>报告生成时间: 2026年4月28日 | 数据基准: 2025年12月-2026年1月</p>
+            <p>数据来源: 内部业务数据</p>
+        </div>
+    </div>
+
+    <script>
+        // 图表配置
+        Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        Chart.defaults.color = '#666';
+
+        // 1. 概览对比图
+        const overviewCtx = document.getElementById('overviewChart').getContext('2d');
+        new Chart(overviewCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CN', 'SEA', 'ID-TTS', 'GB', 'MX', 'BR', 'EU4', 'JP'],
+                datasets: [{
+                    label: 'AAC (K)',
+                    data: [808000, 312838, 127712, 13070, 15819, 10879, 15879, 2361],
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2,
+                    yAxisID: 'y'
+                }, {
+                    label: 'GMV ($K)',
+                    data: [193309, 108603, 26319, 47656, 10381, 5244, 5269, 1301],
+                    backgroundColor: 'rgba(245, 87, 108, 0.8)',
+                    borderColor: 'rgba(245, 87, 108, 1)',
+                    borderWidth: 2,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'AAC (千人)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'GMV ($K)'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. LATAM AAC对比
+        const latamAACCtx = document.getElementById('latamAACChart').getContext('2d');
+        new Chart(latamAACCtx, {
+            type: 'line',
+            data: {
+                labels: ['2025年12月', '2026年1月'],
+                datasets: [{
+                    label: '墨西哥 (MX)',
+                    data: [7952, 15819],
+                    borderColor: '#2e7d32',
+                    backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: '巴西 (BR)',
+                    data: [10879, 10879],
+                    borderColor: '#ef6c00',
+                    backgroundColor: 'rgba(239, 108, 0, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'AAC (人)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. LATAM MAC对比
+        const latamMACCtx = document.getElementById('latamMACChart').getContext('2d');
+        new Chart(latamMACCtx, {
+            type: 'bar',
+            data: {
+                labels: ['2025年12月', '2026年1月'],
+                datasets: [{
+                    label: '墨西哥 (MX)',
+                    data: [3304, 5733],
+                    backgroundColor: '#2e7d32'
+                }, {
+                    label: '巴西 (BR)',
+                    data: [2967, 2969],
+                    backgroundColor: '#ef6c00'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'MAC (人)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // 4. LATAM AOV对比
+        const latamAOVCtx = document.getElementById('latamAOVChart').getContext('2d');
+        new Chart(latamAOVCtx, {
+            type: 'bar',
+            data: {
+                labels: ['2025年12月', '2026年1月'],
+                datasets: [{
+                    label: '墨西哥 (MX)',
+                    data: [29.4, 36.3],
+                    backgroundColor: '#2e7d32'
+                }, {
+                    label: '巴西 (BR)',
+                    data: [33.3, 22.7],
+                    backgroundColor: '#ef6c00'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },

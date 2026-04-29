@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天气功能系统诊断</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .test-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .test-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-pending { background: #ffd60a; color: #1c1c1e; }
+        .status-success { background: #34c759; color: white; }
+        .status-error { background: #ff3b30; color: white; }
+        .status-warning { background: #ff9500; color: white; }
+        .details {
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #007aff; color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-secondary { background: #5ac8fa; color: #1c1c1e; }
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        input, select {
+            padding: 10px 16px;
+            border: 1px solid #d1d1d6;
+            border-radius: 8px;
+            font-size: 15px;
+            flex: 1;
+            min-width: 200px;
+        }
+        .progress {
+            margin-top: 20px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e5e5ea;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007aff, #5ac8fa);
+            transition: width 0.3s;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 20px;
+            background: #007aff;
+            color: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .collapse-btn {
+            background: none;
+            border: none;
+            color: #007aff;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 天气功能系统诊断</h1>
+        <p>全面检查天气API调用、数据处理和显示环节</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title">⚙️ 诊断控制</div>
+        <div class="input-group">
+            <input type="text" id="testCity" value="北京" placeholder="输入测试城市">
+            <button class="btn btn-primary" onclick="runDiagnostics()">🚀 开始诊断</button>
+            <button class="btn btn-secondary" onclick="clearResults()">🗑️ 清除结果</button>
+        </div>
+        <div class="progress" id="progressContainer" style="display: none;">
+            <div>正在运行诊断...</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+        </div>
+    </div>
+
+    <div class="section" id="resultsContainer">
+        <div class="section-title">📊 诊断结果</div>
+        <div id="results">
+            <div class="test-item">
+                <div class="test-title">
+                    <span>等待运行诊断...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="summaryContainer" style="display: none;">
+        <div class="section-title">📋 诊断总结</div>
+        <div id="summaryContent"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+        
+        const qweatherCodeMap = {
+            '100': { icon: '☀️', name: '晴', precipProb: 5 },
+            '101': { icon: '🌤️', name: '多云', precipProb: 15 },
+            '102': { icon: '⛅', name: '少云', precipProb: 10 },
+            '103': { icon: '🌥️', name: '阴', precipProb: 25 },
+            '104': { icon: '🌥️', name: '阴', precipProb: 25 },
+            '300': { icon: '🌧️', name: '阵雨', precipProb: 70 },
+            '304': { icon: '🌧️', name: '小雨', precipProb: 75 },
+            '305': { icon: '🌧️', name: '中雨', precipProb: 80 },
+            '306': { icon: '🌧️', name: '大雨', precipProb: 85 },
+            '400': { icon: '🌨️', name: '小雪', precipProb: 75 },
+            '401': { icon: '🌨️', name: '中雪', precipProb: 80 },
+            '402': { icon: '❄️', name: '大雪', precipProb: 85 },
+            '999': { icon: '❓', name: '未知', precipProb: 50 }
+        };
+
+        async function addTestResult(title, testFunction) {
+            const testId = Date.now() + Math.random();
+            testResults.push({ id: testId, title: title, status: 'pending', details: '' });
+            renderResults();
+
+            try {
+                const result = await testFunction();
+                const testIndex = testResults.findIndex(t => t.id === testId);
+                if (testIndex !== -1) {
+                    testResults[testIndex] = { ...testResults[testIndex], ...result };
+                }
+            } catch (error) {
+                const testIndex = testResults.findIndex(t => t.id === testId);
+                if (testIndex !== -1) {
+                    testResults[testIndex] = {
+                        ...testResults[testIndex],
+                        status: 'error',
+                        details: `异常: ${error.message}\n${error.stack}`
+                    };
+                }
+            }
+            renderResults();
+        }
+
+        function renderResults() {
+            const container = document.getElementById('results');
+            container.innerHTML = testResults.map(test => `
+                <div class="test-item">
+                    <div class="test-title">
+                        <span>${test.title}</span>
+                        <span class="status status-${test.status}">${getStatusText(test.status)}</span>
+                    </div>
+                    ${test.details ? `
+                        <div class="details" id="details-${test.id}">${test.details}</div>
+                    ` : ''}
+                </div>
+            `).join('');
+            updateProgress();
+        }
+
+        function getStatusText(status) {
+            const map = { pending: '等待中', success: '✅ 通过', error: '❌ 失败', warning: '⚠️ 警告' };
+            return map[status] || status;
+        }
+
+        function updateProgress() {
+            const completed = testResults.filter(t => t.status !== 'pending').length;
+            const total = testResults.length;
+            const percentage = total > 0 ? (completed / total * 100) : 0;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        async function runDiagnostics() {
+            const testCity = document.getElementById('testCity').value || '北京';
+            testResults = [];
+            
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('summaryContainer').style.display = 'none';
+
+            await addTestResult('1️⃣ 检查后端服务健康状态', async () => {
+                const startTime = Date.now();
+                try {
+                    const response = await fetch('/api/health');
+                    const endTime = Date.now();
+                    const data = await response.json();
+                    return {
+                        status: 'success',
+                        details: `响应时间: ${endTime - startTime}ms\n状态码: ${response.status}\n响应数据:\n${JSON.stringify(data, null, 2)}`
+                    };
+                } catch (error) {
+                    return {
+                        status: 'error',
+                        details: `无法连接到后端服务: ${error.message}\n请确保server.py正在运行`
+                    };
+                }
+            });
+
+            await addTestResult('2️⃣ 测试城市位置查询API', async () => {
+                const startTime = Date.now();
+                try {
+                    const response = await fetch(`/api/city/lookup?location=${encodeURIComponent(testCity)}`);
+                    const endTime = Date.now();
+                    const data = await response.json();
+                    
+                    if (data.code === '200' && data.location && data.location.length > 0) {
+                        const location = data.location[0];
+                        return {
+                            status: 'success',
+                            details: `响应时间: ${endTime - startTime}ms\n城市ID: ${location.id}\n城市名: ${location.name}\n完整响应:\n${JSON.stringify(data, null, 2)}`
+                        };
+                    } else {
+                        return {
+                            status: 'warning',
+                            details: `API响应但未找到城市数据\n响应数据:\n${JSON.stringify(data, null, 2)}`
+                        };
+                    }
+                } catch (error) {
+                    return {
+                        status: 'error',
+                        details: `城市查询失败: ${error.message}`
+                    };
+                }
+            });
+
+            await addTestResult('3️⃣ 测试天气查询API', async () => {
+                try {
+                    const cityResponse = await fetch(`/api/city/lookup?location=${encodeURIComponent(testCity)}`);
+                    const cityData = await cityResponse.json();
+                    
+                    if (cityData.code !== '200' || !cityData.location || cityData.location.length === 0) {
+                        return {
+                            status: 'error',
+                            details: '无法获取城市位置，跳过天气查询'
+                        };
+                    }
+                    
+                    const locationId = cityData.location[0].id;
+                    const startTime = Date.now();
+                    const weatherResponse = await fetch(`/api/weather/7d?location=${locationId}`);
+                    const endTime = Date.now();
+                    const weatherData = await weatherResponse.json();
+                    
+                    if (weatherData.code === '200' && weatherData.daily) {
+                        return {
+                            status: 'success',
+                            details: `响应时间: ${endTime - startTime}ms\n预报天数: ${weatherData.daily.length}天\n第一天数据示例:\n${JSON.stringify(weatherData.daily[0], null, 2)}\n完整响应:\n${JSON.stringify(weatherData, null, 2)}`
+                        };
+                    } else {
+                        return {
+                            status: 'warning',
+                            details: `天气API响应但数据格式异常\n响应数据:\n${JSON.stringify(weatherData, null, 2)}`
+                        };
+                    }
+                } catch (error) {
+                    return {
+                        status: 'error',
+                        details: `天气查询失败: ${error.message}`
+                    };
+                }
+            });
+
+            await addTestResult('4️⃣ 验证天气代码映射表', async () => {
+                const testCodes = ['100', '101', '102', '103', '304', '305', '400', '999'];
+                const results = [];
+                let allValid = true;
+                
+                for (const code of testCodes) {
+                    const mapping = qweatherCodeMap[code];
+                    if (mapping) {
+                        results.push(`✅ 代码 ${code}: ${mapping.icon} ${mapping.name}, 降水概率: ${mapping.precipProb}%`);
+                    } else {
+                        results.push(`❌ 代码 ${code}: 无映射`);
+                        allValid = false;
+                    }
+                }
+                
+                return {
+                    status: allValid ? 'success' : 'warning',
+                    details: results.join('\n') + `\n\n总映射数: ${Object.keys(qweatherCodeMap).length}`
+                };
+            });
+
+            await addTestResult('5️⃣ 测试日期计算逻辑', async () => {
+                const today = new Date();
+                const testDates = [];
+                
+                for (let i = 0; i < 7; i++) {
+                    const testDate = new Date(today);
+                    testDate.setDate(today.getDate() + i);
+                    const daysDiff = Math.floor((testDate - today) / (1000 * 60 * 60 * 24));
+                    testDates.push(`第${i+1}天: ${testDate.toLocaleDateString('zh-CN')}, 差值: ${daysDiff}天`);
+                }
+                
+                return {
+                    status: 'success',
+                    details: `今天: ${today.toLocaleDateString('zh-CN')}\n\n未来7天日期计算:\n${testDates.join('\n')}`
+                };
+            });
+
+            await addTestResult('6️⃣ 端到端天气数据获取测试', async () => {
+                try {
+                    const cityResponse = await fetch(`/api/city/lookup?location=${encodeURIComponent(testCity)}`);
+                    const cityData = await cityResponse.json();
+                    
+                    if (cityData.code !== '200' || !cityData.location || cityData.location.length === 0) {
+                        return { status: 'error', details: '城市查询失败' };
+                    }
+                    
+                    const locationId = cityData.location[0].id;
+                    const weatherResponse = await fetch(`/api/weather/7d?location=${locationId}`);
+                    const weatherData = await weatherResponse.json();
+                    
+                    if (weatherData.code !== '200' || !weatherData.daily) {
+                        return { status: 'error', details: '天气查询失败' };
+                    }
+                    
+                    const today = new Date();
+                    const testDayData = weatherData.daily[0];
+                    const weatherCode = testDayData.iconDay || '999';
+                    const weatherInfo = qweatherCodeMap[weatherCode] || qweatherCodeMap['999'];
+                    
+                    const parsedData = {
+                        date: today.toLocaleDateString('zh-CN'),
+                        weatherIcon: weatherInfo.icon,
+                        weatherName: weatherInfo.name,
+                        highTemp: parseInt(testDayData.tempMax),
+                        lowTemp: parseInt(testDayData.tempMin),
+                        precipProb: testDayData.pop ? parseInt(testDayData.pop) : weatherInfo.precipProb
+                    };
+                    
+                    return {
+                        status: 'success',
+                        details: `✅ 端到端测试成功\n\n解析的天气数据:\n${JSON.stringify(parsedData, null, 2)}\n\n原始天气数据:\n${JSON.stringify(testDayData, null, 2)}`
+                    };
+                } catch (error) {
+                    return {
+                        status: 'error',
+                        details: `端到端测试失败: ${error.message}\n${error.stack}`
+                    };
+                }
+            });
+
+            document.getElementById('progressContainer').style.display = 'none';
+            showSummary();
+        }
+
+        function showSummary() {
+            const container = document.getElementById('summaryContainer');
+            const content = document.getElementById('summaryContent');
+            
+            const successCount = testResults.filter(t => t.status === 'success').length;
+            const warningCount = testResults.filter(t => t.status === 'warning').length;
+            const errorCount = testResults.filter(t => t.status === 'error').length;
+            const total = testResults.length;
+            
+            let recommendation = '';
+            if (errorCount > 0) {
+                recommendation = '❌ 发现严重问题，请先解决错误项';
+            } else if (warningCount > 0) {
+                recommendation = '⚠️ 存在警告项，建议检查';
+            } else {
+                recommendation = '✅ 所有测试通过！天气功能正常';
+            }
+            
+            content.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 16px; background: #34c75922; border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700;">${successCount}</div>
+                        <div style="font-size: 12px;">✅ 通过</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: #ff950022; border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700;">${warningCount}</div>
+                        <div style="font-size: 12px;">⚠️ 警告</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: #ff3b3022; border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700;">${errorCount}</div>
+                        <div style="font-size: 12px;">❌ 失败</div>
+                    </div>
+                    <div style="text-align: center; padding: 16px; background: #007aff22; border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700;">${total}</div>
+                        <div style="font-size: 12px;">📊 总计</div>
+                    </div>
+                </div>
+                <div style="padding: 16px; background: rgba(255,255,255,0.2); border-radius: 8px;">
+                    <strong>评估:</strong> ${recommendation}
+                </div>
+            `;
+            
+            container.style.display = 'block';
+        }
+
+        function clearResults() {
+            testResults = [];
+            document.getElementById('results').innerHTML = `
+                <div class="test-item">
+                    <div class="test-title">
+                        <span>等待运行诊断...</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('summaryContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

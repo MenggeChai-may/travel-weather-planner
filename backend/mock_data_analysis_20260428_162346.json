@@ -1,0 +1,90 @@
+{
+    "summary": {
+        "analysis_time": "2026-04-28T16:23:46.898464",
+        "mock_data_status": {
+            "in_use": true,
+            "data_source": "mock",
+            "coverage": "100% (所有城市都在使用Mock数据)"
+        },
+        "mock_data_sources": [
+            {
+                "name": "app.py (backend/app.py)",
+                "type": "static_mock_data",
+                "line_range": "约40-110行",
+                "data_content": "北京、上海、广州、深圳、杭州、成都的7天天气预报"
+            }
+        ],
+        "trigger_conditions": [
+            "1. HEFENG_CONFIG['enabled'] 配置为 False",
+            "2. 和风天气API调用失败（401未授权）",
+            "3. 没有配置有效的和风天气API参数"
+        ],
+        "root_cause_analysis": [
+            {
+                "category": "配置问题",
+                "description": "和风天气API启用开关关闭",
+                "severity": "HIGH",
+                "location": "backend/app.py, 第23行",
+                "evidence": "HEFENG_CONFIG['enabled'] = False"
+            },
+            {
+                "category": "认证问题",
+                "description": "和风天气公钥未在控制台配置",
+                "severity": "HIGH",
+                "location": "和风天气开发者控制台",
+                "evidence": "API返回401 Unauthorized"
+            },
+            {
+                "category": "设计问题",
+                "description": "Mock数据自动 fallback 机制导致持续使用Mock数据",
+                "severity": "MEDIUM",
+                "location": "backend/app.py, get_weather_7d() 函数",
+                "evidence": "代码优先检查真实API，失败后自动返回Mock数据"
+            }
+        ]
+    },
+    "solutions": {
+        "short_term": [
+            {
+                "name": "验证公钥上传",
+                "description": "将公钥上传到和风天气控制台，确保kid匹配",
+                "priority": "P0",
+                "status": "pending"
+            },
+            {
+                "name": "启用和风天气API",
+                "description": "修改配置，将 HEFENG_CONFIG['enabled'] 设置为 True",
+                "priority": "P0",
+                "status": "pending",
+                "file": "backend/app.py",
+                "line": 23
+            }
+        ],
+        "long_term": [
+            {
+                "name": "实现强制真实数据模式",
+                "description": "添加配置选项，当真实API失败时返回错误而非自动fallback",
+                "priority": "P1",
+                "status": "pending"
+            },
+            {
+                "name": "添加数据来源监控",
+                "description": "在响应中明确标注数据来源，并添加告警机制",
+                "priority": "P1",
+                "status": "in_progress"
+            },
+            {
+                "name": "实现Mock数据自动过期",
+                "description": "添加Mock数据的过期时间，超过一定时间强制使用真实API",
+                "priority": "P2",
+                "status": "pending"
+            }
+        ]
+    },
+    "recommendations": [
+        "立即执行短期解决方案",
+        "验证和风天气API调用成功后再部署",
+        "建立监控机制防止Mock数据滥用",
+        "制定数据来源规范文档"
+    ]
+}

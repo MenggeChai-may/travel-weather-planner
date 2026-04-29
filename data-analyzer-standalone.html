@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能数据分析工具 - 独立版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .insight-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+            border-left: 4px solid #10b981;
+        }
+        
+        .anomaly-card {
+            background: linear-gradient(145deg, #ffffff 0%, #fef2f2 100%);
+            border-left: 4px solid #ef4444;
+        }
+        
+        .recommendation-card {
+            background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">智能数据分析工具</h1>
+                        <p class="text-white/80">纯前端版本 - 无需后端服务</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-white/20 rounded-full text-sm">
+                        <i data-lucide="check-circle" class="w-4 h-4 inline mr-1"></i>
+                        支持 .xlsx .xls .csv
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Upload Section -->
+        <div id="uploadSection" class="mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4">📁 上传数据文件</h2>
+                
+                <!-- Drop Zone -->
+                <div id="dropZone" class="drop-zone rounded-xl p-12 text-center cursor-pointer hover:border-indigo-400">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="upload-cloud" class="w-10 h-10 text-indigo-600"></i>
+                    </div>
+                    <p class="text-lg text-slate-700 mb-2">拖拽文件到此处，或点击上传</p>
+                    <p class="text-sm text-slate-500">支持 Excel (.xlsx, .xls) 和 CSV (.csv) 格式</p>
+                    <input type="file" id="fileInput" multiple accept=".xlsx,.xls,.csv" class="hidden">
+                </div>
+
+                <!-- File List -->
+                <div id="fileList" class="mt-6 hidden">
+                    <h3 class="text-sm font-medium text-slate-700 mb-3">已选择的文件</h3>
+                    <div id="fileItems" class="space-y-2"></div>
+                </div>
+
+                <!-- Upload Button -->
+                <div class="mt-6 flex justify-end">
+                    <button id="startAnalysisBtn" class="hidden px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        开始分析
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Progress -->
+        <div id="progressSection" class="mb-8 hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold text-slate-800">🔍 分析中...</h2>
+                    <span id="progressPercent" class="text-2xl font-bold text-indigo-600">0%</span>
+                </div>
+                
+                <div class="w-full bg-slate-200 rounded-full h-3 mb-4">
+                    <div id="progressBar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                
+                <div class="flex items-center gap-2 text-slate-600">
+                    <div id="loadingSpinner" class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                    <span id="progressStatus">正在解析文件...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div id="resultsSection" class="hidden">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i>
+                        </div>
+                        <span class="text-sm text-slate-500">分析文件数</span>
+                    </div>
+                    <p id="summaryFileCount" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="database" class="w-5 h-5 text-blue-600"></i>
+                        </div>
+                        <span class="text-sm text-slate-500">总数据行数</span>
+                    </div>
+                    <p id="summaryRowCount" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>
+                        </div>
+                        <span class="text-sm text-slate-500">发现异常</span>
+                    </div>
+                    <p id="summaryAnomalyCount" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-purple-600"></i>
+                        </div>
+                        <span class="text-sm text-slate-500">关键洞察</span>
+                    </div>
+                    <p id="summaryInsightCount" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+            </div>
+
+            <!-- File Results -->
+            <div id="fileResults" class="space-y-6"></div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex justify-center gap-4">
+                <button onclick="downloadReport()" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    下载完整报告
+                </button>
+                <button onclick="resetAnalysis()" class="px-6 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors flex items-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    重新分析
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // State
+        let selectedFiles = [];
+        let analysisResults = [];
+
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const fileItems = document.getElementById('fileItems');
+        const startAnalysisBtn = document.getElementById('startAnalysisBtn');
+        const uploadSection = document.getElementById('uploadSection');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // Event Listeners
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        startAnalysisBtn.addEventListener('click', startAnalysis);
+
+        // Handle Files
+        function handleFiles(files) {
+            selectedFiles = Array.from(files).filter(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                return ['xlsx', 'xls', 'csv'].includes(ext);
+            });
+            
+            updateFileList();
+        }
+
+        // Update File List UI
+        function updateFileList() {
+            if (selectedFiles.length === 0) {
+                fileList.classList.add('hidden');
+                startAnalysisBtn.classList.add('hidden');
+                return;
+            }
+            
+            fileList.classList.remove('hidden');
+            startAnalysisBtn.classList.remove('hidden');
+            
+            fileItems.innerHTML = selectedFiles.map((file, index) => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i>
+                        <span class="text-sm text-slate-700">${file.name}</span>
+                        <span class="text-xs text-slate-500">(${(file.size / 1024).toFixed(1)} KB)</span>
+                    </div>
+                    <button onclick="removeFile(${index})" class="text-red-500 hover:text-red-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        // Remove File
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        // Start Analysis
+        async function startAnalysis() {
+            if (selectedFiles.length === 0) return;
+            
+            uploadSection.classList.add('hidden');
+            progressSection.classList.remove('hidden');
+            
+            analysisResults = [];
+            
+            for (let i = 0; i < selectedFiles.length; i++) {
+                const progress = Math.round((i / selectedFiles.length) * 100);
+                updateProgress(progress, `正在分析 ${selectedFiles[i].name}...`);
+                
+                try {
+                    const result = await analyzeFile(selectedFiles[i]);
+                    analysisResults.push(result);
+                } catch (error) {
+                    console.error('Analysis error:', error);
+                }
+            }
+            
+            updateProgress(100, '分析完成！');
+            
+            setTimeout(() => {
+                displayResults(analysisResults);
+                progressSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+            }, 500);
+        }
+
+        // Analyze Single File
+        async function analyzeFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        
+                        if (jsonData.length < 2) {
+                            reject(new Error('文件数据不足'));
+                            return;
+                        }
+                        
+                        const headers = jsonData[0];
+                        const rows = jsonData.slice(1).filter(row => row.some(cell => cell !== undefined && cell !== ''));
+                        
+                        const result = {
+                            fileName: file.name,
+                            fileType: file.name.endsWith('.csv') ? 'CSV' : 'Excel',
+                            rowCount: rows.length,
+                            columnCount: headers.length,
+                            columns: analyzeColumns(headers, rows),
+                            insights: generateInsights(headers, rows),
+                            anomalies: detectAnomalies(headers, rows),
+                            recommendations: generateRecommendations(headers, rows)
+                        };
+                        
+                        resolve(result);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                
+                reader.onerror = () => reject(new Error('文件读取失败'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Analyze Columns
+        function analyzeColumns(headers, rows) {
+            return headers.map((header, index) => {
+                const values = rows.map(row => row[index]).filter(v => v !== undefined && v !== '');
+                const numericValues = values.map(v => parseFloat(v)).filter(v => !isNaN(v));
+                
+                const colInfo = {
+                    name: header,
+                    type: numericValues.length > values.length * 0.5 ? 'numeric' : 'text',
+                    nullCount: rows.length - values.length,
+                    uniqueCount: new Set(values).size
+                };
+                
+                if (numericValues.length > 0) {
+                    colInfo.min = Math.min(...numericValues);
+                    colInfo.max = Math.max(...numericValues);
+                    colInfo.mean = numericValues.reduce((a, b) => a + b, 0) / numericValues.length;
+                }
+                
+                return colInfo;
+            });
+        }
+
+        // Generate Insights
+        function generateInsights(headers, rows) {
+            const insights = [];
+            
+            insights.push(`数据集包含 ${rows.length} 行数据，${headers.length} 个维度`);
+            
+            // Check for numeric columns
+            const numericCols = headers.map((h, i) => {
+                const values = rows.map(r => r[i]).filter(v => v !== undefined);
+                const numericCount = values.filter(v => !isNaN(parseFloat(v))).length;
+                return numericCount > values.length * 0.5 ? h : null;
+            }).filter(Boolean);
+            
+            if (numericCols.length > 0) {
+                insights.push(`发现 ${numericCols.length} 个数值型指标: ${numericCols.join(', ')}`);
+            }
+            
+            // Check for region columns
+            const regionKeywords = ['region', '地区', 'country', '国家', 'city', '城市', 'area'];
+            const regionCols = headers.filter(h => regionKeywords.some(kw => h.toLowerCase().includes(kw)));
+            if (regionCols.length > 0) {
+                insights.push(`检测到地区维度: ${regionCols.join(', ')}，可进行区域对比分析`);
+            }
+            
+            // Check for time columns
+            const timeKeywords = ['time', '时间', 'date', '日期', 'month', '月', 'year', '年'];
+            const timeCols = headers.filter(h => timeKeywords.some(kw => h.toLowerCase().includes(kw)));
+            if (timeCols.length > 0) {
+                insights.push(`检测到时间维度: ${timeCols.join(', ')}，可进行趋势分析`);
+            }
+            
+            return insights;
+        }
+
+        // Detect Anomalies
+        function detectAnomalies(headers, rows) {
+            const anomalies = [];
+            
+            headers.forEach((header, index) => {
+                const values = rows.map(row => parseFloat(row[index])).filter(v => !isNaN(v));
+                
+                if (values.length > 0) {
+                    const sorted = values.sort((a, b) => a - b);
+                    const q1 = sorted[Math.floor(sorted.length * 0.25)];
+                    const q3 = sorted[Math.floor(sorted.length * 0.75)];
+                    const iqr = q3 - q1;
+                    const lowerBound = q1 - 1.5 * iqr;
+                    const upperBound = q3 + 1.5 * iqr;
+                    
+                    const outliers = values.filter(v => v < lowerBound || v > upperBound);
+                    
+                    if (outliers.length > 0) {
+                        const severity = outliers.length > values.length * 0.05 ? 'high' : 'medium';
+                        anomalies.push({
+                            column: header,
+                            description: `'${header}' 存在 ${outliers.length} 个异常值`,
+                            severity: severity
+                        });
+                    }
+                }
+            });
+            
+            return anomalies;
+        }
+
+        // Generate Recommendations
+        function generateRecommendations(headers, rows) {
+            const recommendations = [];
+            
+            recommendations.push("建议定期监控核心指标变化，建立数据驱动的决策机制");
+            
+            const numericCols = headers.filter((h, i) => {
+                const values = rows.map(r => r[i]).filter(v => v !== undefined);
+                return values.filter(v => !isNaN(parseFloat(v))).length > values.length * 0.5;
+            });
+            
+            if (numericCols.length >= 2) {
+                recommendations.push("建议进行相关性分析，探索指标间的关联关系");
+            }
+            
+            const regionKeywords = ['region', '地区', 'country', '国家'];
+            if (headers.some(h => regionKeywords.some(kw => h.toLowerCase().includes(kw)))) {
+                recommendations.push("建议进行区域对比分析，识别表现优异和待改进的地区");
+            }
+            
+            return recommendations;
+        }
+
+        // Update Progress
+        function updateProgress(percent, status) {
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressStatus').textContent = status;
+        }
+
+        // Display Results
+        function displayResults(results) {
+            document.getElementById('summaryFileCount').textContent = results.length;
+            
+            const totalRows = results.reduce((sum, r) => sum + r.rowCount, 0);
+            document.getElementById('summaryRowCount').textContent = totalRows.toLocaleString();
+            
+            const totalAnomalies = results.reduce((sum, r) => sum + r.anomalies.length, 0);
+            document.getElementById('summaryAnomalyCount').textContent = totalAnomalies;
+            
+            const totalInsights = results.reduce((sum, r) => sum + r.insights.length, 0);
+            document.getElementById('summaryInsightCount').textContent = totalInsights;
+            
+            const fileResultsDiv = document.getElementById('fileResults');
+            fileResultsDiv.innerHTML = results.map((result, index) => `
+                <div class="bg-white rounded-2xl shadow-lg p-6 fade-in" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="file-spreadsheet" class="w-6 h-6 text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-slate-800">${result.fileName}</h3>
+                            <p class="text-sm text-slate-500">${result.fileType} · ${result.rowCount.toLocaleString()} 行 · ${result.columnCount} 列</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-2">💡 关键洞察</h4>
+                        <div class="space-y-2">
+                            ${result.insights.map(insight => `
+                                <div class="insight-card p-3 rounded-lg text-sm text-slate-700">${insight}</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    ${result.anomalies.length > 0 ? `
+                        <div class="mb-4">
+                            <h4 class="text-sm font-semibold text-slate-700 mb-2">⚠️ 异常检测</h4>
+                            <div class="space-y-2">
+                                ${result.anomalies.map(anomaly => `
+                                    <div class="anomaly-card p-3 rounded-lg text-sm text-slate-700">
+                                        ${anomaly.description}
+                                        <span class="ml-2 px-2 py-0.5 text-xs rounded ${anomaly.severity === 'high' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">${anomaly.severity === 'high' ? '高' : '中'}严重度</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div>
+                        <h4 class="text-sm font-semibold text-slate-700 mb-2">📋 分析建议</h4>
+                        <div class="space-y-2">
+                            ${result.recommendations.map(rec => `
+                                <div class="recommendation-card p-3 rounded-lg text-sm text-slate-700">${rec}</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        // Download Report
+        function downloadReport() {
+            if (analysisResults.length === 0) return;
+            
+            const html = generateReportHTML(analysisResults);
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `数据分析报告_${new Date().toISOString().slice(0, 10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Generate Report HTML
+        function generateReportHTML(results) {
+            return `
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>数据分析报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 1200px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
+        .section { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .insight { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 10px 0; }
+        .anomaly { background: #ffebee; border-left: 4px solid #f44336; padding: 15px; margin: 10px 0; }
+        .recommendation { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 15px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 数据分析报告</h1>
+        <p>生成时间: ${new Date().toLocaleString()}</p>
+        <p>分析文件数: ${results.length}</p>
+    </div>
+    
+    ${results.map(result => `
+        <div class="section">
+            <h2>📁 ${result.fileName}</h2>
+            <p><strong>文件类型:</strong> ${result.fileType}</p>
+            <p><strong>数据行数:</strong> ${result.rowCount.toLocaleString()}</p>
+            <p><strong>数据列数:</strong> ${result.columnCount}</p>
+            
+            <h3>💡 关键洞察</h3>
+            ${result.insights.map(i => `<div class="insight">${i}</div>`).join('')}
+            
+            ${result.anomalies.length > 0 ? `
+                <h3>⚠️ 异常检测</h3>
+                ${result.anomalies.map(a => `<div class="anomaly">${a.description}</div>`).join('')}
+            ` : ''}
+            
+            <h3>📋 分析建议</h3>
+            ${result.recommendations.map(r => `<div class="recommendation">${r}</div>`).join('')}
+        </div>
+    `).join('')}
+</body>
+</html>`;
+        }
+
+        // Reset Analysis
+        function resetAnalysis() {
+            selectedFiles = [];
+            analysisResults = [];
+            
+            uploadSection.classList.remove('hidden');
+            progressSection.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            
+            updateFileList();
+            updateProgress(0, '准备就绪');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
